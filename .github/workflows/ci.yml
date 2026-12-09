@@ -23,3 +23,16 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - working-directory: app
         run: npm ci && npm run typecheck && npm test
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the API with PostgreSQL
+        working-directory: backend
+        run: docker compose --profile full up -d --build --wait
+      - name: Health check
+        run: curl -fsS http://localhost:8081/health
+      - name: Logs on failure
+        if: failure()
+        working-directory: backend
+        run: docker compose --profile full logs
