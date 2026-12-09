@@ -8,6 +8,22 @@ Demo walkthrough: splash, sign up, add habits, check them off, open a habit's st
 
 A habit tracker with a week strip, compact habit rows, streaks and an Overall screen with a month calendar and monthly rate. React Native app (Expo, TypeScript) on a small Node.js + TypeScript REST API with PostgreSQL. Demo project with fake data.
 
+## Architecture at a glance
+
+```mermaid
+flowchart LR
+    App["Expo app<br/>React Native + TypeScript"] -->|"REST + JWT"| Routes
+    subgraph API["Node.js + TypeScript API (Express)"]
+        Routes["routes<br/>/api/auth, /api/habits"]
+        Routes --> Auth["auth.ts<br/>requireAuth (JWT)"]
+        Routes --> Zod["zod schemas<br/>input and date validation"]
+        Routes --> Streaks["streaks.ts<br/>current and best streak"]
+        Routes --> Db["db.ts (pg)"]
+    end
+    Db --> PG[("PostgreSQL 16")]
+    Mig["migrations/001_init.sql"] -.->|"applied at startup"| PG
+```
+
 ## Tech stack
 
 - **App** — React Native + Expo (TypeScript), React Navigation (tabs + stacks), React Native Gesture Handler + Reanimated for swipe-to-complete, Expo Secure Store for the auth token, AsyncStorage for the theme choice. Runs in Expo Go on a physical phone.
@@ -40,6 +56,15 @@ npm run dev                   # API on http://localhost:8081
 ```
 
 Windows PowerShell one-command setup and run: `scripts\run.ps1`
+
+Everything in Docker (PostgreSQL + API, no Node needed for the backend):
+
+```bash
+cd backend
+docker compose --profile full up --build   # API on http://localhost:8081
+```
+
+CI builds this image and starts it on every push, so the command above is tested.
 
 App (needs Node 20+ and the Expo Go app on your phone):
 
